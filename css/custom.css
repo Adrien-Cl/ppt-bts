@@ -48,7 +48,8 @@ body, .reveal, .slides {
   top: 0 !important;
   overflow: hidden;
   box-sizing: border-box;
-  background: var(--white-1);
+  /* Trame de points façon papier millimétré */
+  background: radial-gradient(rgb(26 26 26 / .14) 1.5px, transparent 2px) 0 0 / 36px 36px, var(--white-1);
 }
 
 .slides section {
@@ -364,6 +365,11 @@ section.slide-1 .logos-group img {
   box-shadow: var(--shadow);
 }
 
+/* Titres découpés lettre par lettre (par le script) */
+.char {
+  display: inline-block;
+  white-space: pre;
+}
 /* --- Slide 2 --- */
 
 section.slide-2 .section-content {
@@ -434,6 +440,63 @@ section.slide-gallery .section-img img {
   width: 100%;
   height: 470px;
 }
+
+/* Captures posées de travers, comme sur un bureau */
+.slide-gallery .browser { width: 100%; }
+.slide-gallery .section-img:nth-child(1) .browser { rotate: -2deg; }
+.slide-gallery .section-img:nth-child(2) .browser { rotate: 1.5deg; translate: 0 40px; }
+
+/* Cadre navigateur autour des captures (injecté par le script) */
+.browser {
+  background: var(--white-1);
+  border: var(--border);
+  box-shadow: var(--shadow-blue);
+}
+
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--white-2);
+  border-bottom: var(--border);
+}
+
+.browser-bar i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--black);
+  border-radius: 50%;
+  background: var(--white-1);
+}
+
+.browser-bar i:first-child { background: var(--blue); }
+.browser-bar i:nth-child(2) { background: var(--light-blue); }
+
+.reveal .browser img,
+.browser .img-placeholder {
+  display: block;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Rideau de transition entre slides */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.curtain i {
+  position: absolute;
+  inset: 0;
+}
+
+.curtain i:first-child { background: var(--black); }
+.curtain i:last-child  { background: var(--blue); }
 
 /* Capture manquante → placeholder (injecté par le script) */
 .img-placeholder {
@@ -592,6 +655,28 @@ section.slide-end .slide-end-thanks {
   from { clip-path: polygon(0 0, 0 0, 0 100%); }
 }
 
+@keyframes charIn {
+  from { opacity: 0; transform: translateY(80%) rotate(12deg); }
+}
+
+@keyframes curtainOut {
+  to { transform: translateX(101%); }
+}
+
+@keyframes curtainBack {
+  to { transform: translateX(-101%); }
+}
+
+/* Rideau : le bleu part en premier, la bande noire suit */
+.curtain.go i            { animation: curtainOut .75s cubic-bezier(.76, 0, .24, 1) forwards; }
+.curtain.go i:first-child { animation-delay: .1s; }
+.curtain.back i          { animation-name: curtainBack; }
+
+/* Les animations du contenu attendent le passage du rideau */
+.reveal.wiping .slides *,
+.reveal.wiping .slides *::before,
+.reveal.wiping .slides *::after { animation-play-state: paused !important; }
+
 /* Délais de base par bloc */
 .sub-section-0                { --d: .1s; }
 .sub-section-1                { --d: .3s; }
@@ -617,8 +702,9 @@ section[data-num].present::after { animation: ghostIn 1.4s var(--ease-out) backw
 
 /* Slide 1 */
 section.slide-1.present::before              { animation: panelInRight 1s var(--ease-out) backwards; }
-section.slide-1.present .slide-title-text    { animation: revealUp .8s var(--ease-out) .2s backwards, highlightTitle .7s var(--ease-out) .8s backwards; }
-section.slide-1.present .slide-subtitle-text { animation: fadeUp .7s var(--ease-out) .45s backwards; }
+section.slide-1.present .slide-title-text    { animation: highlightTitle .7s var(--ease-out) .9s backwards; }
+section.slide-1.present .slide-title-text .char,
+section.slide-end.present .slide-end-thanks .char { animation: charIn .7s var(--ease-back) calc(.15s + var(--i) * 40ms) backwards; }section.slide-1.present .slide-subtitle-text { animation: fadeUp .7s var(--ease-out) .45s backwards; }
 section.slide-1.present .logos-group img:nth-child(1) { animation: dropIn .8s var(--ease-out) .65s backwards; }
 section.slide-1.present .logos-group img:nth-child(2) { animation: dropIn .8s var(--ease-out) .8s backwards; }
 
@@ -643,14 +729,14 @@ section.slide-split.present .tag-list li  { animation: popIn .45s var(--ease-bac
 /* Images — glissent depuis leur bord puis se posent */
 section.slide-split.present > .section-img:first-child { animation: slideInLeft  .8s var(--ease-out) .15s backwards; }
 section.slide-split.present > .section-img:last-child  { animation: slideInRight .8s var(--ease-out) .15s backwards; }
-section.slide-split.present > .section-img img         { animation: lift .6s var(--ease-out) .8s backwards; }
+section.slide-split.present > .section-img > *         { animation: lift .6s var(--ease-out) .8s backwards; }
 
 /* Galeries */
 section.slide-gallery.present .slide-gallery-header::after { animation: drawLine 1s var(--ease-out) .3s backwards; }
 section.slide-gallery.present .section-img:nth-child(1)   { animation: slideInLeft  .8s var(--ease-out) .35s backwards; }
 section.slide-gallery.present .section-img:nth-child(2)   { animation: slideInRight .8s var(--ease-out) .5s  backwards; }
-section.slide-gallery.present .section-img:nth-child(1) img { animation: lift .6s var(--ease-out) 1s    backwards; }
-section.slide-gallery.present .section-img:nth-child(2) img { animation: lift .6s var(--ease-out) 1.15s backwards; }
+section.slide-gallery.present .section-img:nth-child(1) > * { animation: lift .6s var(--ease-out) 1s    backwards; }
+section.slide-gallery.present .section-img:nth-child(2) > * { animation: lift .6s var(--ease-out) 1.15s backwards; }
 
 /* Veille */
 section.slide-10.present .slide-10-header::after { animation: drawLine 1s var(--ease-out) .3s backwards; }
@@ -660,7 +746,7 @@ section.slide-10.present .dash-list li { animation: fadeUp .5s var(--ease-out) c
 
 /* Slide fin */
 section.slide-end.present::before          { animation: panelInLeft 1s var(--ease-out) backwards; }
-section.slide-end.present .slide-end-thanks { animation: revealUp .8s var(--ease-out) .2s backwards, highlightTitle .7s var(--ease-out) .8s backwards; }
+section.slide-end.present .slide-end-thanks { animation: highlightTitle .7s var(--ease-out) 1.2s backwards; }
 section.slide-end.present .slide-end-card:nth-child(1) { animation: dropIn .8s var(--ease-out) .5s  backwards; }
 section.slide-end.present .slide-end-card:nth-child(2) { animation: dropIn .8s var(--ease-out) .62s backwards; }
 section.slide-end.present .slide-end-card:nth-child(3) { animation: dropIn .8s var(--ease-out) .74s backwards; }
@@ -672,4 +758,6 @@ section.slide-end.present .slide-end-card:nth-child(3) { animation: dropIn .8s v
     animation: none !important;
     transition: none !important;
   }
+
+  .curtain { display: none; }
 }

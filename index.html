@@ -359,7 +359,7 @@
             <li>Nginx Proxy Manager</li>
           </ul>
         </div>
-        <p class="section-footer">Serveur Debian <span>durci via un audit OpenSCAP</span> : conformité passée de <span>43 % à 91 %</span>. Il héberge les applications métiers de la région en conteneurs Docker, administrés avec Portainer.</p>
+        <p class="section-footer">Serveur Debian <span>durci via un audit OpenSCAP</span> : conformité passée de <span>43 %</span> à <span data-count-from="43">91 %</span>. Il héberge les applications métiers de la région en conteneurs Docker, administrés avec Portainer.</p>
         <p class="section-footer">Code versionné sur un <span>Gitea auto-hébergé</span> : chaque push déclenche le pipeline <span>CI/CD</span> et Portainer redéploie la stack en <span>GitOps</span>. HTTPS automatique, supervision et sauvegardes quotidiennes sur NAS.</p>
       </div>
     </section>
@@ -401,6 +401,8 @@
   </div>
 </div>
 
+<div class="curtain" aria-hidden="true"><i></i><i></i></div>
+
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/zoom/zoom.js"></script>
 <script>
@@ -410,7 +412,7 @@
     width: 1920,
     height: 1080,
     margin: 0,
-    transition: 'fade',
+    transition: 'none', // le rideau fait la transition
     transitionSpeed: 'fast',
     controls: false,
     progress: true,
@@ -423,8 +425,14 @@
     });
   };
 
-  // Captures manquantes → placeholder
+  // Captures : cadre navigateur, et placeholder si l'image manque
   document.querySelectorAll('.slide-project .section-img img, .slide-gallery .section-img img').forEach(img => {
+    const frame = document.createElement('div');
+    frame.className = 'browser';
+    frame.innerHTML = '<div class="browser-bar"><i></i><i></i><i></i></div>';
+    img.before(frame);
+    frame.append(img);
+
     const replace = () => {
       const placeholder = document.createElement('div');
       placeholder.className = 'img-placeholder';
@@ -435,8 +443,45 @@
     else img.addEventListener('error', replace);
   });
 
-  Reveal.on('ready', event => togglePager(event.indexh));
-  Reveal.on('slidechanged', event => togglePager(event.indexh));
+  // Titres découpés lettre par lettre
+  document.querySelectorAll('.slide-title-text, .slide-end-thanks').forEach(el => {
+    el.setAttribute('aria-label', el.textContent);
+    el.innerHTML = [...el.textContent].map((c, i) => `<span class="char" style="--i:${i}" aria-hidden="true">${c}</span>`).join('');
+  });
+
+  // Rideau de transition ; le contenu reste en pause tant qu'il couvre l'écran
+  const curtain = document.querySelector('.curtain');
+  const deck = document.querySelector('.reveal');
+  let lastIndex = 0, unpause;
+  const wipe = back => {
+    curtain.className = 'curtain';
+    void curtain.offsetWidth; // relance l'animation
+    curtain.className = 'curtain go' + (back ? ' back' : '');
+    deck.classList.add('wiping');
+    clearTimeout(unpause);
+    unpause = setTimeout(() => deck.classList.remove('wiping'), 250);
+  };
+
+  // Compteurs : de data-count-from jusqu'à la valeur écrite
+  const countUp = slide => slide.querySelectorAll('[data-count-from]').forEach(el => {
+    const [, to, suffix] = (el.dataset.text ??= el.textContent).match(/(\d+)(.*)/);
+    const from = +el.dataset.countFrom, start = performance.now() + 1200;
+    const tick = now => {
+      const p = Math.min(Math.max((now - start) / 1200, 0), 1);
+      el.textContent = Math.round(from + (to - from) * (1 - (1 - p) ** 3)) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  const onSlide = event => {
+    togglePager(event.indexh);
+    wipe(event.indexh < lastIndex);
+    lastIndex = event.indexh;
+    countUp(event.currentSlide);
+  };
+  Reveal.on('ready', onSlide);
+  Reveal.on('slidechanged', onSlide);
 </script>
 </body>
 </html>
