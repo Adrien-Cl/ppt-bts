@@ -482,13 +482,13 @@
     curtain.className = 'curtain go' + (back ? ' back' : '');
     deck.classList.add('wiping');
     clearTimeout(unpause);
-    unpause = setTimeout(() => deck.classList.remove('wiping'), 250);
+    unpause = setTimeout(() => deck.classList.remove('wiping'), 180);
   };
 
   // Compteurs : de data-count-from jusqu'à la valeur écrite
   const countUp = slide => slide.querySelectorAll('[data-count-from]').forEach(el => {
     const [, to, suffix] = (el.dataset.text ??= el.textContent).match(/(\d+)(.*)/);
-    const from = +el.dataset.countFrom, start = performance.now() + 900;
+    const from = +el.dataset.countFrom, start = performance.now() + 650;
     const tick = now => {
       const p = Math.min(Math.max((now - start) / 1200, 0), 1);
       el.textContent = Math.round(from + (to - from) * (1 - (1 - p) ** 3)) + suffix;
@@ -499,7 +499,9 @@
 
   const onSlide = event => {
     togglePager(event.indexh);
-    wipe(event.indexh < lastIndex);
+    // Pas de rideau entre un projet et sa galerie (même numéro)
+    const num = event.currentSlide.dataset.num;
+    if (!num || num !== event.previousSlide?.dataset.num) wipe(event.indexh < lastIndex);
     lastIndex = event.indexh;
     countUp(event.currentSlide);
   };

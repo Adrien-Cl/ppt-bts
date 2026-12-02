@@ -774,8 +774,8 @@ section.slide-end::before {
 }
 
 /* Rideau : le bleu part en premier, la bande noire suit */
-.curtain.go i             { animation: curtainOut .75s cubic-bezier(.76, 0, .24, 1) forwards; }
-.curtain.go i:first-child { animation-delay: .1s; }
+.curtain.go i             { animation: curtainOut .5s cubic-bezier(.76, 0, .24, 1) forwards; }
+.curtain.go i:first-child { animation-delay: .07s; }
 .curtain.back i           { animation-name: curtainBack; }
 
 /* Les animations du contenu attendent le passage du rideau */
